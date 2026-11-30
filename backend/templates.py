@@ -99,6 +99,13 @@ _SECTION = {
         "mr": "इतर सूचना.",
         "ta": "பொது அறிவுரைகள்.",
     },
+    "warning": {
+        "en": "Come back to the clinic if",
+        "hi": "क्लिनिक वापस आएँ अगर",
+        "kn": "ಕ್ಲಿನಿಕ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+        "mr": "क्लिनिकमध्ये परत या जर",
+        "ta": "மருத்துவமனைக்கு திரும்புங்கள்",
+    },
 }
 
 _GENERAL_PHRASES = [
@@ -433,7 +440,9 @@ def build_patient_content(
         sections.append({"id": "general", "title": _SECTION["general"][language], "lines": general_lines})
         spoken.extend(["", _SECTION["general"][language], *general_lines])
     if red_flag_text:
-        sections.append({"id": "warning", "title": red_flag_text, "lines": [red_flag_text]})
+        sections.append(
+            {"id": "warning", "title": _SECTION["warning"][language], "lines": [red_flag_text]}
+        )
         spoken.extend(["", red_flag_text])
 
     localized_meds = []

@@ -453,6 +453,10 @@ def test_sos_reason_and_localized_warning():
     assert "ONLY when fever or body pain" in script
     assert script.rstrip().endswith("Come back to the clinic immediately if symptoms get worse.")
     hindi = build_patient_content(None, "hi", [dolo], body["red_flag_symptom"], body["red_flag_codes"])
+    warning = next(section for section in hindi["localized_card"]["sections"] if section["id"] == "warning")
+    assert warning["title"] == "क्लिनिक वापस आएँ अगर"
+    assert warning["lines"][0].startswith("कुछ भी तकलीफ")
+    assert "Come back" not in warning["title"]
     assert "बुखार या बदन दर्द" in hindi["patient_script_local"]
     assert "रोज़ नहीं" in hindi["patient_script_local"]
     assert dolo["meal_timing"] == "IRRESPECTIVE_OF_FOOD"

@@ -20,6 +20,14 @@ const LANGUAGES: Array<{ code: SupportedLanguage; label: string }> = [
   { code: 'ta', label: 'தமிழ் (Tamil)' },
 ];
 
+const WARNING_HEADING: Record<SupportedLanguage, string> = {
+  en: 'Come back to the clinic if',
+  hi: 'क्लिनिक वापस आएँ अगर',
+  kn: 'ಕ್ಲಿನಿಕ್‌ಗೆ ಹಿಂತಿರುಗಿ',
+  mr: 'क्लिनिकमध्ये परत या जर',
+  ta: 'மருத்துவமனைக்கு திரும்புங்கள்',
+};
+
 function formatRate(value: number): string {
   return Number.isInteger(value) ? `${value.toFixed(1)}x` : `${value}x`;
 }
@@ -326,7 +334,7 @@ export function RxPatientPage() {
                   warning ? 'text-[#DC5252]' : sos ? 'text-[#0D9488]' : 'text-[#123B36]'
                 }`}
               >
-                {warning ? 'Come back to the clinic if' : block.title}
+                {warning ? WARNING_HEADING[lang] : block.title}
               </h2>
               <ul className="space-y-1.5">
                 {(lines.length ? lines : [block.title]).map((line) => (
