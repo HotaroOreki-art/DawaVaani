@@ -2,7 +2,7 @@ import type { ApprovePayload } from './dawavaaniApi';
 import { toApprovePayload } from './mapParsed';
 import type { Prescription, SupportedLanguage } from '../types/prescription';
 
-const DEFAULT_PUBLIC_URL = 'https://dawavaani.onrender.com';
+const DEFAULT_PUBLIC_URL = 'https://140-245-206-98.sslip.io';
 
 const MEAL_TO_CODE: Record<string, string> = {
   AFTER_FOOD: 'A',

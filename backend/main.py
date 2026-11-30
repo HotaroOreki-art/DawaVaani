@@ -56,7 +56,7 @@ def _llm_configured() -> bool:
 
 
 def _public_patient_url() -> str:
-    return os.environ.get("PUBLIC_PATIENT_URL", "https://dawavaani.onrender.com").strip().rstrip("/")
+    return os.environ.get("PUBLIC_PATIENT_URL", "https://140-245-206-98.sslip.io").strip().rstrip("/")
 
 
 @app.api_route("/", methods=["GET", "HEAD"])

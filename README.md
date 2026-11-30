@@ -4,7 +4,7 @@
 
 DawaVaani listens to a doctor's Hinglish, Kanglish, or English post-consultation summary, structures every medicine into a clinician-verified 4-block prescription, and turns it into a visual dosing card and spoken neural audio guide in **Hindi, Kannada, Marathi, Tamil, or English**. It runs **100% locally with zero API keys** and starts with a single Docker command.
 
-**Live app:** [https://dawavaani.onrender.com](https://dawavaani.onrender.com)
+**Live app:** [https://140-245-206-98.sslip.io](https://140-245-206-98.sslip.io)
 
 ---
 
