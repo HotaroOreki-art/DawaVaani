@@ -55,6 +55,11 @@ def _llm_configured() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY", "").strip())
 
 
+@app.get("/")
+def root():
+    return health()
+
+
 @app.get("/api/health")
 def health():
     return {
