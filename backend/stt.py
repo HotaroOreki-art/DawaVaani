@@ -40,6 +40,17 @@ def get_model():
         raise
 
 
+def whisper_status() -> bool:
+    """Report whether weights exist without loading them into memory."""
+    if _model is not None:
+        return True
+    root = Path(model_dir())
+    try:
+        return root.is_dir() and any(root.iterdir())
+    except OSError:
+        return False
+
+
 def whisper_ready() -> bool:
     try:
         get_model()

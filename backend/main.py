@@ -17,7 +17,7 @@ from drug_matcher import matcher
 from parser import parse_prescription
 from prescriptions import load_prescription, save_prescription
 from schemas import ApproveRequest, ApproveResponse, ParseRequest, ParseResponse
-from stt import transcribe, whisper_ready
+from stt import transcribe, whisper_ready, whisper_status
 from templates import LANGUAGE_LABELS, build_patient_content
 from tts import AUDIO_DIR, generate_audio
 
@@ -65,7 +65,7 @@ def health():
     return {
         "status": "ok",
         "mode": _mode(),
-        "whisper_ready": whisper_ready(),
+        "whisper_ready": whisper_status(),
         "llm_key_configured": _llm_configured(),
     }
 
