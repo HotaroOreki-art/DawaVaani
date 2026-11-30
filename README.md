@@ -6,6 +6,8 @@ DawaVaani listens to a doctor's Hinglish, Kanglish, or English post-consultation
 
 **Live app:** [https://140-245-206-98.sslip.io](https://140-245-206-98.sslip.io)
 
+**Demo:** [Watch on YouTube](https://www.youtube.com/watch?v=pMmSsTIm8m4)
+
 ---
 
 ## Quick Start (1 Command)
