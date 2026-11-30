@@ -11,7 +11,7 @@ DawaVaani listens to a doctor's Hinglish, Kanglish, or English post-consultation
 > **Zero API keys. No `.env` file required.** Everything—including `faster-whisper`, the Indian medicine catalog, SQLite persistence, and the React UI—boots locally out of the box.
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/HotaroOreki-art/DawaVaani.git
 cd DawaVaani
 docker compose up --build
 ```
