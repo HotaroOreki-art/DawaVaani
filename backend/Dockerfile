@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 ENV WHISPER_DOWNLOAD_ROOT=/models
 ENV PRELOAD_WHISPER=1
 RUN mkdir -p /models /app/audio_cache \
-    && python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8', download_root='/models'); WhisperModel('tiny', device='cpu', compute_type='int8', download_root='/models')"
+    && python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8', download_root='/models')"
 
 COPY . .
 
