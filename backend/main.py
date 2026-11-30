@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -55,9 +55,9 @@ def _llm_configured() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY", "").strip())
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def root():
-    return health()
+    return Response(status_code=200, media_type="application/json", content=b'{"status":"ok"}')
 
 
 @app.get("/api/health")
