@@ -1,0 +1,12 @@
+.venv
+__pycache__
+**/__pycache__
+audio_cache
+models
+*.mp3
+*.wav
+.pytest_cache
+.env
+data/*.csv
+data/indian_drugs.db
+data/prescriptions.db

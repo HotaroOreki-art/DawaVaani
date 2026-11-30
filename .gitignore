@@ -1,0 +1,33 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+backend/.venv/
+.pytest_cache/
+
+# Node & frontend build output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Environment secrets (none required to run DawaVaani)
+.env
+.env.local
+.env.*.local
+
+# Generated audio, local Whisper weights, and runtime SQLite DBs
+backend/audio_cache/
+backend/models/
+*.mp3
+*.wav
+backend/data/prescriptions.db
+
+# Raw medical CSV & uncompressed SQLite DB (indian_drugs.db.gz is tracked & auto-decompressed)
+backend/data/*.csv
+backend/data/indian_drugs.db
+backend/data/*.db.tmp
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db

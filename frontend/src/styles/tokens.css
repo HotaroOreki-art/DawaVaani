@@ -1,0 +1,41 @@
+:root {
+  /* Core Surfaces */
+  --dv-bg-main: #F7F7F2;
+  --dv-bg-card: #FFFFFF;
+  --dv-bg-secondary-green: #E9F0EB;
+  --dv-bg-soft-teal: #E5F2EE;
+
+  /* Brand & Actions */
+  --dv-forest-green: #123B36;
+  --dv-forest-green-elevated: #174943;
+  --dv-teal: #0D9488;
+  --dv-teal-hover: #0B7F75;
+
+  /* Typography */
+  --dv-text-primary: #173B36;
+  --dv-text-secondary: #74827B;
+  --dv-text-muted: #98A49D;
+
+  /* Borders & Dividers */
+  --dv-border: #E3E9E3;
+  --dv-border-strong: #CFD9CF;
+
+  /* Semantic Status */
+  --dv-warning: #D99A3D;
+  --dv-danger: #DC5252;
+  --dv-success: #21845A;
+
+  /* Typography Stack with Indian Script Fallbacks */
+  --dv-font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --dv-font-indic: 'Noto Sans Devanagari', 'Noto Sans Kannada', 'Noto Sans Tamil', 'Noto Sans Bengali', 'Inter', sans-serif;
+
+  /* Shadows */
+  --dv-shadow-card: 0 1px 2px rgba(18, 59, 54, 0.04), 0 8px 24px -12px rgba(18, 59, 54, 0.06);
+  --dv-shadow-subtle: 0 1px 2px rgba(18, 59, 54, 0.05);
+  --dv-shadow-mic: 0 10px 28px -8px rgba(13, 148, 136, 0.36);
+
+  /* Radii */
+  --dv-radius-card: 16px;
+  --dv-radius-inner: 12px;
+  --dv-radius-pill: 9999px;
+}

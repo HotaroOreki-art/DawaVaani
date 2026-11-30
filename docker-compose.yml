@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      WHISPER_DOWNLOAD_ROOT: /models
+      PRELOAD_WHISPER: "1"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    expose:
+      - "8000"
+
+  web:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
