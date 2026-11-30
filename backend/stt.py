@@ -22,6 +22,11 @@ def model_dir() -> str:
     return os.environ.get("WHISPER_DOWNLOAD_ROOT", str(Path(__file__).resolve().parent / "models"))
 
 
+def model_name() -> str:
+    raw = os.environ.get("WHISPER_MODEL", "small").strip().lower()
+    return raw if raw in {"tiny", "base", "small"} else "small"
+
+
 def get_model():
     global _model, _load_error
     if _model is not None:
@@ -33,7 +38,17 @@ def get_model():
 
         root = model_dir()
         Path(root).mkdir(parents=True, exist_ok=True)
-        _model = WhisperModel("small", device="cpu", compute_type="int8", download_root=root)
+        name = model_name()
+        # The hosted machine has 512 MB. Tiny with one thread stays inside that.
+        threads = 1 if name == "tiny" else 2
+        _model = WhisperModel(
+            name,
+            device="cpu",
+            compute_type="int8",
+            download_root=root,
+            cpu_threads=threads,
+            num_workers=1,
+        )
         return _model
     except Exception as exc:  # pragma: no cover - surfaced via health
         _load_error = exc
@@ -41,12 +56,13 @@ def get_model():
 
 
 def whisper_status() -> bool:
-    """Report whether weights exist without loading them into memory."""
+    """Report whether the selected weights exist without loading them into memory."""
     if _model is not None:
         return True
     root = Path(model_dir())
+    needle = f"faster-whisper-{model_name()}"
     try:
-        return root.is_dir() and any(root.iterdir())
+        return any(needle in path.name for path in root.iterdir())
     except OSError:
         return False
 
@@ -66,7 +82,7 @@ def transcribe(path: str, language: str | None = None) -> str:
         path,
         language="en",
         initial_prompt=CLINICAL_PROMPT,
-        beam_size=3,
+        beam_size=1 if model_name() == "tiny" else 3,
         temperature=0.0,
         vad_filter=True,
         vad_parameters=VAD_PARAMETERS,
