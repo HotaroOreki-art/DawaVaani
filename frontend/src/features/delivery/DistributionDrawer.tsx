@@ -7,6 +7,7 @@ import { PrintPreview } from './PrintPreview';
 interface DistributionDrawerProps {
   prescription: Prescription;
   language: SupportedLanguage;
+  shareUrl: string;
 }
 
 function mealPhrase(value: string): string {
@@ -17,9 +18,7 @@ function mealPhrase(value: string): string {
   return value.toLowerCase().replaceAll('_', ' ');
 }
 
-function whatsAppSummary(prescription: Prescription): string {
-  const rxId = prescription.approval?.demo_hash || prescription.id;
-  const link = `${window.location.origin}/rx/${rxId}`;
+function whatsAppSummary(prescription: Prescription, link: string): string {
   const daily = prescription.medications.filter((med) => !med.as_needed);
   const sos = prescription.medications.filter((med) => med.as_needed);
   const line = (med: Prescription['medications'][number]) => {
@@ -50,7 +49,7 @@ function whatsAppSummary(prescription: Prescription): string {
   ].join('\n');
 }
 
-export function DistributionDrawer({ prescription, language }: DistributionDrawerProps) {
+export function DistributionDrawer({ prescription, language, shareUrl }: DistributionDrawerProps) {
   const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
   const [whatsAppModal, setWhatsAppModal] = useState(false);
   const [fhirModal, setFhirModal] = useState(false);
@@ -58,7 +57,7 @@ export function DistributionDrawer({ prescription, language }: DistributionDrawe
 
   const sendWhatsApp = () => {
     const digits = mobile.replace(/\D/g, '');
-    const text = encodeURIComponent(whatsAppSummary(prescription));
+    const text = encodeURIComponent(whatsAppSummary(prescription, shareUrl));
     const url = digits.length === 10 ? `https://wa.me/91${digits}?text=${text}` : `https://wa.me/?text=${text}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -236,8 +235,8 @@ export function DistributionDrawer({ prescription, language }: DistributionDrawe
                   Warning: {prescription.red_flag_text || prescription.red_flag_symptom || prescription.red_flags.join('. ')}
                 </p>
               )}
-              <p className="text-[10px] text-[#0D9488] font-semibold pt-1">
-                Listen to audio guide: {window.location.origin}/patient/{prescription.id}
+              <p className="text-[10px] text-[#0D9488] font-semibold pt-1 break-all">
+                Listen to audio guide: {shareUrl}
               </p>
             </div>
           </div>

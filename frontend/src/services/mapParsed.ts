@@ -155,6 +155,7 @@ export function applyGuideToPrescription(prescription: Prescription, guide: Appr
     audio_url: guide.audio_url,
     patient_script_local: guide.patient_script_local,
     guide_lines: guide.localized_card.lines,
+    localized_general_instructions: guide.localized_card.general_instructions ?? [],
     red_flag_text: guide.localized_card.red_flag_text,
     medications: prescription.medications.map((med, index) => ({
       ...med,

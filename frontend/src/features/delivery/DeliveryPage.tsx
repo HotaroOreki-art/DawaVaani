@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, CheckCircle2, RotateCcw } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Lock, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { WorkflowStepper } from '../../components/layout/WorkflowStepper';
@@ -11,6 +11,7 @@ import {
 import { useDemoStore } from '../../hooks/useDemoStore';
 import { approvePrescription } from '../../services/dawavaaniApi';
 import { applyGuideToPrescription, toApprovePayload } from '../../services/mapParsed';
+import { buildPatientUrls } from '../../services/shareCard';
 import type { SupportedLanguage } from '../../types/prescription';
 import { DistributionDrawer } from './DistributionDrawer';
 import { LanguageSelector } from './LanguageSelector';
@@ -54,6 +55,15 @@ export function DeliveryPage() {
     : `${getAllInstructionText(prescription.medications, lang)} ${emergencyText}`;
   const audioUrl = prescription.target_language === lang ? prescription.audio_url ?? null : null;
   const rxId = prescription.approval?.demo_hash || activeConsultation.id;
+  const generalLines =
+    prescription.target_language === lang &&
+    prescription.localized_general_instructions &&
+    prescription.localized_general_instructions.length > 0
+      ? prescription.localized_general_instructions
+      : prescription.general_instructions ?? [];
+  const shareUrls = isApproved
+    ? buildPatientUrls(prescription, lang, rxId, state.health?.public_patient_url)
+    : null;
 
   const handleLanguage = async (next: SupportedLanguage) => {
     setLanguage(next);
@@ -155,13 +165,42 @@ export function DeliveryPage() {
               status={prescription.status}
               redFlags={prescription.red_flags}
               localizedEmergency={prescription.target_language === lang ? prescription.red_flag_text : null}
-              generalInstructions={prescription.general_instructions ?? []}
+              generalInstructions={generalLines}
             />
-            <QRPreview prescriptionId={rxId} />
+            {isApproved && shareUrls ? (
+              <QRPreview
+                prescriptionId={rxId}
+                phoneUrl={shareUrls.phoneUrl}
+                localUrl={shareUrls.localUrl}
+                phoneHost={shareUrls.phoneHost}
+                usesPublicHost={shareUrls.usesPublicHost}
+              />
+            ) : (
+              <div className="rounded-2xl border border-[#D99A3D]/40 bg-[#D99A3D]/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                <div className="flex items-start gap-3">
+                  <Lock className="h-5 w-5 text-[#9A6719] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-bold text-[#9A6719]">QR Code &amp; Patient Sharing Locked</p>
+                    <p className="text-xs text-[#74827B] mt-0.5">
+                      Approve &amp; Generate in Stage 02 first to create a scannable phone QR, translated card, and neural MP3 audio.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/review')}
+                  className="rounded-xl bg-[#123B36] hover:bg-[#174943] text-white px-4 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer shrink-0"
+                >
+                  Approve in Stage 02 →
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Distribution actions */}
-          <DistributionDrawer prescription={prescription} language={lang} />
+          {isApproved && shareUrls && (
+            <DistributionDrawer prescription={prescription} language={lang} shareUrl={shareUrls.phoneUrl} />
+          )}
 
           {/* Stage Navigation Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E3E9E3] no-print">

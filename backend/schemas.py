@@ -67,6 +67,10 @@ class ApproveRequest(BaseModel):
     general_instructions: list[str] = Field(default_factory=list)
 
 
+class RenderCardRequest(ApproveRequest):
+    rx_id: Optional[str] = None
+
+
 class LocalizedMed(BaseModel):
     name: str
     strength: Optional[str] = None

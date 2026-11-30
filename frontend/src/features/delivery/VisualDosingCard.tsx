@@ -237,7 +237,7 @@ export function VisualDosingCard({
           <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#123B36]">General Instructions</h3>
           <ul className="space-y-1 text-sm text-[#123B36]">
             {generalInstructions.map((item) => (
-              <li key={item}>• {item}</li>
+              <li key={item} className="font-indic">• {item}</li>
             ))}
           </ul>
         </div>

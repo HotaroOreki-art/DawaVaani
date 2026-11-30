@@ -92,6 +92,7 @@ export interface Prescription {
   audio_url?: string | null;
   patient_script_local?: string | null;
   guide_lines?: string[];
+  localized_general_instructions?: string[];
   red_flag_text?: string | null;
   parsed_transcript?: string;
   corrections_applied?: string[];

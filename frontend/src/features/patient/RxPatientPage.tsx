@@ -1,7 +1,13 @@
-import { AlertCircle, Download, Loader2, Pause, Play } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { AlertCircle, Download, Loader2, Pause, Play, RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getPrescription, type SavedPrescription } from '../../services/dawavaaniApi';
+import {
+  getPrescription,
+  renderCard,
+  type ApprovePayload,
+  type SavedPrescription,
+} from '../../services/dawavaaniApi';
+import { decodeSharePayload } from '../../services/shareCard';
 import type { SupportedLanguage } from '../../types/prescription';
 
 const RATES = [0.75, 1.0, 1.25, 1.5, 2.0] as const;
@@ -21,13 +27,19 @@ function formatRate(value: number): string {
 export function RxPatientPage() {
   const { rxId = '' } = useParams();
   const [card, setCard] = useState<SavedPrescription | null>(null);
+  const [sharedPayload, setSharedPayload] = useState<ApprovePayload | null>(null);
   const [lang, setLang] = useState<SupportedLanguage>('hi');
   const [switching, setSwitching] = useState(false);
   const [missing, setMissing] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [fileFailed, setFileFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState<number>(1.0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const loadInitial = useCallback(() => {
+    setLoadAttempt((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +47,15 @@ export function RxPatientPage() {
     setMissing(false);
     setFileFailed(false);
     setPlaying(false);
-    getPrescription(rxId)
+
+    const decoded = decodeSharePayload(window.location.hash);
+    setSharedPayload(decoded);
+
+    const request = decoded
+      ? renderCard({ ...decoded, rx_id: rxId || 'shared' })
+      : getPrescription(rxId);
+
+    request
       .then((row) => {
         if (cancelled) return;
         setCard(row);
@@ -48,10 +68,11 @@ export function RxPatientPage() {
       .catch(() => {
         if (!cancelled) setMissing(true);
       });
+
     return () => {
       cancelled = true;
     };
-  }, [rxId]);
+  }, [rxId, loadAttempt]);
 
   const stopAudio = () => {
     if (audioRef.current) {
@@ -68,7 +89,9 @@ export function RxPatientPage() {
     setSwitching(true);
     setFileFailed(false);
     try {
-      const updated = await getPrescription(rxId, next);
+      const updated = sharedPayload
+        ? await renderCard({ ...sharedPayload, rx_id: rxId || 'shared', language: next })
+        : await getPrescription(rxId, next);
       setCard(updated);
       setLang(next);
       document.documentElement.lang = next;
@@ -111,17 +134,37 @@ export function RxPatientPage() {
 
   if (missing) {
     return (
-      <main className="min-h-screen bg-[#F7F7F2] px-4 py-16 text-center">
-        <p className="text-lg font-bold text-[#123B36]">This prescription link is not on this clinic computer.</p>
-        <p className="mt-2 text-sm text-[#74827B]">Ask the clinic to approve the card again, then open the new link.</p>
+      <main className="min-h-screen bg-[#F7F7F2] px-4 py-16 text-center space-y-4">
+        <p className="text-lg font-bold text-[#123B36]">
+          {sharedPayload
+            ? 'Could not reach the clinic audio server yet.'
+            : 'This prescription link is not on this clinic computer.'}
+        </p>
+        <p className="text-sm text-[#74827B] max-w-sm mx-auto">
+          {sharedPayload
+            ? 'The server may be waking up. Tap retry in a few seconds to load your medicine card.'
+            : 'Ask the clinic to approve the card again, then scan the new QR code.'}
+        </p>
+        {sharedPayload && (
+          <button
+            type="button"
+            onClick={loadInitial}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0D9488] hover:bg-[#0B7F75] text-white px-4 py-2.5 text-xs font-semibold cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Try Again</span>
+          </button>
+        )}
       </main>
     );
   }
 
   if (!card) {
     return (
-      <main className="min-h-screen bg-[#F7F7F2] px-4 py-16 text-center text-sm text-[#74827B]">
-        Opening the patient card…
+      <main className="min-h-screen bg-[#F7F7F2] px-4 py-16 text-center space-y-2">
+        <Loader2 className="h-6 w-6 animate-spin text-[#0D9488] mx-auto" />
+        <p className="text-sm font-medium text-[#123B36]">Opening your medicine card…</p>
+        <p className="text-xs text-[#74827B]">Preparing audio instructions in your language.</p>
       </main>
     );
   }

@@ -5,6 +5,7 @@ services:
       WHISPER_DOWNLOAD_ROOT: /models
       PRELOAD_WHISPER: "1"
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      PUBLIC_PATIENT_URL: ${PUBLIC_PATIENT_URL:-https://dawavaani.onrender.com}
     expose:
       - "8000"
 

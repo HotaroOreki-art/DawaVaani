@@ -51,6 +51,7 @@ export interface HealthInfo {
   mode: string;
   whisper_ready: boolean;
   llm_key_configured: boolean;
+  public_patient_url?: string;
 }
 
 export interface LocalizedMed {
@@ -83,6 +84,10 @@ export interface ApproveResponse {
     medications: LocalizedMed[];
     red_flag_text: string | null;
     lines: string[];
+    daily_medicines?: string[];
+    sos_medicines?: string[];
+    general_instructions?: string[];
+    sections?: Array<{ id: string; title: string; lines: string[] }>;
   };
   audio_url: string | null;
   mode: string;
@@ -219,4 +224,11 @@ export interface SavedPrescription {
 export function getPrescription(rxId: string, lang?: string) {
   const qs = lang ? `?lang=${encodeURIComponent(lang)}` : '';
   return json<SavedPrescription>(`/api/prescriptions/${encodeURIComponent(rxId)}${qs}`);
+}
+
+export function renderCard(payload: ApprovePayload & { rx_id?: string }) {
+  return json<SavedPrescription>('/api/render-card', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }

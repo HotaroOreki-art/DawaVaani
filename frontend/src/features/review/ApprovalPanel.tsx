@@ -108,7 +108,7 @@ export function ApprovalPanel({
             className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#123B36] hover:bg-[#174943] text-white py-3 text-sm font-semibold shadow-md transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
             {approving ? <Loader2 className="h-4 w-4 animate-spin" /> : blocked ? <Lock className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-            <span>{approving ? 'Generating patient guide…' : 'Approve & Generate'}</span>
+            <span>{approving ? 'Generating patient guide…' : 'Approve & Generate → Deliver'}</span>
           </button>
 
           <div className="flex items-center gap-2 text-[11px] text-[#98A49D]">

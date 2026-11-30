@@ -166,28 +166,56 @@ function reducer(state: DemoState, action: Action): DemoState {
             audio_url: null,
             patient_script_local: null,
             guide_lines: undefined,
+            localized_general_instructions: undefined,
             medications: action.medications.map(recomputeSafety),
           },
         };
       });
     case 'UPDATE_GENERAL':
-      return updateConsultation(state, action.id, (c) => ({
-        ...c,
-        prescription: { ...c.prescription, general_instructions: action.general_instructions },
-      }));
+      return updateConsultation(state, action.id, (c) => {
+        const nextStatus: PrescriptionStatus =
+          c.status === 'VERIFIED' ? 'REVIEWING' : c.status;
+        return {
+          ...c,
+          status: nextStatus,
+          prescription: {
+            ...c.prescription,
+            status: nextStatus,
+            approval: c.status === 'VERIFIED' ? undefined : c.prescription.approval,
+            audio_url: c.status === 'VERIFIED' ? null : c.prescription.audio_url,
+            patient_script_local: c.status === 'VERIFIED' ? null : c.prescription.patient_script_local,
+            guide_lines: c.status === 'VERIFIED' ? undefined : c.prescription.guide_lines,
+            localized_general_instructions:
+              c.status === 'VERIFIED' ? undefined : c.prescription.localized_general_instructions,
+            general_instructions: action.general_instructions,
+          },
+        };
+      });
     case 'UPDATE_WARNINGS':
-      return updateConsultation(state, action.id, (c) => ({
-        ...c,
-        prescription: {
-          ...c.prescription,
-          warnings: action.warnings,
-          red_flags: action.red_flags,
-          red_flag_symptom:
-            action.red_flag_symptom !== undefined
-              ? action.red_flag_symptom
-              : action.red_flags.filter(Boolean).join('. ') || null,
-        },
-      }));
+      return updateConsultation(state, action.id, (c) => {
+        const nextStatus: PrescriptionStatus =
+          c.status === 'VERIFIED' ? 'REVIEWING' : c.status;
+        return {
+          ...c,
+          status: nextStatus,
+          prescription: {
+            ...c.prescription,
+            status: nextStatus,
+            approval: c.status === 'VERIFIED' ? undefined : c.prescription.approval,
+            audio_url: c.status === 'VERIFIED' ? null : c.prescription.audio_url,
+            patient_script_local: c.status === 'VERIFIED' ? null : c.prescription.patient_script_local,
+            guide_lines: c.status === 'VERIFIED' ? undefined : c.prescription.guide_lines,
+            localized_general_instructions:
+              c.status === 'VERIFIED' ? undefined : c.prescription.localized_general_instructions,
+            warnings: action.warnings,
+            red_flags: action.red_flags,
+            red_flag_symptom:
+              action.red_flag_symptom !== undefined
+                ? action.red_flag_symptom
+                : action.red_flags.filter(Boolean).join('. ') || null,
+          },
+        };
+      });
     case 'UPDATE_STATUS':
       return updateConsultation(state, action.id, (c) => ({
         ...c,

@@ -53,18 +53,25 @@ export function WorkflowStepper({
         {STAGES.map((stage) => {
           const isActive = stage.id === activeStage;
           const isCompleted = completedStages.includes(stage.id);
+          const isDeliverLocked = stage.id === 'DELIVER' && !isApproved && !isActive;
 
           return (
             <li key={stage.id} aria-current={isActive ? 'step' : undefined}>
               <button
                 type="button"
-                onClick={() => navigate(stage.route)}
-                className={`w-full flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-200 cursor-pointer ${
+                disabled={isDeliverLocked}
+                title={isDeliverLocked ? 'Approve & Generate in Stage 02 to unlock patient delivery' : undefined}
+                onClick={() => {
+                  if (!isDeliverLocked) navigate(stage.route);
+                }}
+                className={`w-full flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-200 ${
                   isActive
-                    ? 'border-[#0D9488]/40 bg-white shadow-[0_1px_2px_rgba(18,59,54,0.04),0_8px_20px_-12px_rgba(13,148,136,0.18)] ring-1 ring-[#0D9488]/20'
+                    ? 'border-[#0D9488]/40 bg-white shadow-[0_1px_2px_rgba(18,59,54,0.04),0_8px_20px_-12px_rgba(13,148,136,0.18)] ring-1 ring-[#0D9488]/20 cursor-pointer'
+                    : isDeliverLocked
+                    ? 'border-[#E3E9E3] bg-[#F7F7F2]/80 opacity-65 cursor-not-allowed'
                     : isCompleted
-                    ? 'border-[#E3E9E3] bg-[#E9F0EB]/60 hover:bg-white'
-                    : 'border-[#E3E9E3] bg-[#FFFFFF]/60 hover:bg-white hover:border-[#0D9488]/30'
+                    ? 'border-[#E3E9E3] bg-[#E9F0EB]/60 hover:bg-white cursor-pointer'
+                    : 'border-[#E3E9E3] bg-[#FFFFFF]/60 hover:bg-white hover:border-[#0D9488]/30 cursor-pointer'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -107,10 +114,10 @@ export function WorkflowStepper({
                       Active
                     </span>
                   )}
-                  {!isActive && stage.id === 'DELIVER' && !isApproved && (
+                  {isDeliverLocked && (
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F7F7F2] px-2 py-0.5 text-[10px] font-medium text-[#98A49D] border border-[#E3E9E3]">
                       <Lock className="h-2.5 w-2.5" />
-                      Preview
+                      Approve first
                     </span>
                   )}
                 </div>

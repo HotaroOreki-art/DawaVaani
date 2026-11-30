@@ -634,6 +634,52 @@ def test_approve_persists_rx_and_neural_audio():
         assert len(switched_audio.content) > 1000
 
 
+def test_render_card_stateless_qr():
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json().get("public_patient_url", "").startswith("http")
+
+    base_payload = {
+        "rx_id": "qr998877",
+        "patient_name": "Ramesh ji",
+        "language": "hi",
+        "medications": [
+            {
+                "name": "Dolo",
+                "strength": "650mg",
+                "morning": 1,
+                "afternoon": 0,
+                "night": 1,
+                "as_needed": False,
+                "meal_timing": "AFTER_FOOD",
+                "duration_days": 3,
+            }
+        ],
+        "general_instructions": ["Drink warm water"],
+        "red_flag_symptom": "chest pain",
+        "red_flag_codes": ["chest_pain"],
+    }
+    res_hi = client.post("/api/render-card", json=base_payload)
+    assert res_hi.status_code == 200, res_hi.text
+    hi_body = res_hi.json()
+    assert hi_body["rx_id"] == "qr998877"
+    assert hi_body["language"] == "hi"
+    assert hi_body["audio_url"]
+    assert hi_body["localized_card"]["general_instructions"]
+    audio_hi = client.get(hi_body["audio_url"])
+    assert audio_hi.status_code == 200
+    assert len(audio_hi.content) > 1000
+
+    res_kn = client.post("/api/render-card", json={**base_payload, "language": "kn"})
+    assert res_kn.status_code == 200, res_kn.text
+    kn_body = res_kn.json()
+    assert kn_body["language"] == "kn"
+    assert kn_body["audio_url"] and kn_body["audio_url"] != hi_body["audio_url"]
+    audio_kn = client.get(kn_body["audio_url"])
+    assert audio_kn.status_code == 200
+    assert len(audio_kn.content) > 1000
+
+
 def test_transcribe_paused_clip():
     wav_path = ROOT / "audio_cache" / "paused.wav"
     wav_path.parent.mkdir(parents=True, exist_ok=True)
@@ -674,6 +720,7 @@ def main() -> None:
         test_shelcal_brand_and_schedule,
         test_moxaline_resolves_to_amoxicillin,
         test_approve_persists_rx_and_neural_audio,
+        test_render_card_stateless_qr,
         test_health,
         test_transcribe_wav,
         test_transcribe_paused_clip,

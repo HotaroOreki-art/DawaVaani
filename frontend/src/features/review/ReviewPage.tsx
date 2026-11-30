@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Eye, FileText, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileText, Loader2, Lock, UserCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { WorkflowStepper } from '../../components/layout/WorkflowStepper';
@@ -12,12 +12,11 @@ import { ApprovalPanel } from './ApprovalPanel';
 import { GeneralInstructionsCard } from './GeneralInstructionsCard';
 import { ReturnWarningCard } from './ReturnWarningCard';
 import { MedicationEditor } from './MedicationEditor';
-import { SafetyWarnings } from './SafetyWarnings';
+import { getPrescriptionSafetyIssues, SafetyWarnings } from './SafetyWarnings';
 
 export function ReviewPage() {
   const navigate = useNavigate();
   const { activeConsultation, state, updateMedications, updateWarnings, updateGeneral, applyGuide } = useDemoStore();
-  const [successToast, setSuccessToast] = useState(false);
   const [approving, setApproving] = useState(false);
   const [approveError, setApproveError] = useState<string | null>(null);
 
@@ -73,18 +72,18 @@ export function ReviewPage() {
     updateMedications(activeConsultation.id, [...prescription.medications, newMed]);
   };
 
-  const locked = isSafetyLocked(prescription.medications);
-  const reason = lockReason(prescription.medications);
+  const { blockingErrors } = getPrescriptionSafetyIssues(prescription.medications);
+  const locked = isSafetyLocked(prescription.medications) || blockingErrors.length > 0;
+  const reason = lockReason(prescription.medications) || blockingErrors[0] || null;
 
-  const handleApprove = async () => {
+  const handleApproveAndDeliver = async () => {
     if (locked || approving) return;
     setApproving(true);
     setApproveError(null);
     try {
       const guide = await approvePrescription(toApprovePayload(prescription, state.selectedLanguage));
       applyGuide(activeConsultation.id, applyGuideToPrescription(prescription, guide));
-      setSuccessToast(true);
-      window.setTimeout(() => setSuccessToast(false), 5000);
+      navigate('/deliver');
     } catch (error) {
       setApproveError(error instanceof Error ? error.message : 'Approval failed.');
     } finally {
@@ -113,14 +112,16 @@ export function ReviewPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate('/deliver')}
-          className="inline-flex items-center gap-1.5 rounded-2xl border border-[#0D9488] bg-[#E5F2EE] px-4 py-2.5 text-xs font-semibold text-[#0D9488] hover:bg-[#0D9488] hover:text-white transition-colors cursor-pointer shrink-0"
-        >
-          <Eye className="h-4 w-4" />
-          <span>Preview Patient Stage</span>
-        </button>
+        {isApproved && (
+          <button
+            type="button"
+            onClick={() => navigate('/deliver')}
+            className="inline-flex items-center gap-1.5 rounded-2xl bg-[#0D9488] hover:bg-[#0B7F75] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer shrink-0"
+          >
+            <span>Open Delivery Studio</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       {/* Stepper */}
@@ -129,24 +130,6 @@ export function ReviewPage() {
         completedStages={['CAPTURE']}
         isApproved={isApproved}
       />
-
-      {/* Success Toast Banner */}
-      {successToast && (
-        <div className="rounded-2xl border border-[#21845A]/30 bg-[#21845A] p-4 text-white flex flex-wrap items-center justify-between gap-3 shadow-lg">
-          <div className="space-y-0.5">
-            <p className="text-sm font-bold">Approved — patient guide is ready</p>
-            <p className="text-xs text-white/90">
-              Patient card and audio are ready. Stage 03 instructions are unlocked.
-            </p>
-          </div>
-          <button
-            onClick={() => navigate('/deliver')}
-            className="rounded-xl bg-white text-[#21845A] px-3.5 py-1.5 text-xs font-bold shadow-xs hover:bg-[#E9F0EB] cursor-pointer"
-          >
-            Continue to Deliver →
-          </button>
-        </div>
-      )}
 
       {/* Two Column Split: Editor vs Warnings, Live Preview & Sign-off */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -211,25 +194,55 @@ export function ReviewPage() {
             }}
           />
 
-          {/* Navigation Buttons */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E3E9E3]">
-            <button
-              type="button"
-              onClick={() => navigate('/capture')}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#E3E9E3] bg-white px-4 py-2.5 text-xs font-semibold text-[#74827B] hover:text-[#123B36] hover:bg-[#F7F7F2] transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back to Capture</span>
-            </button>
+          {/* Navigation & Unified Sign-Off Bar */}
+          <div className="space-y-2 pt-4 border-t border-[#E3E9E3]">
+            {!isApproved && locked && reason && (
+              <p className="text-xs font-medium text-[#9A6719] bg-[#D99A3D]/10 border border-[#D99A3D]/30 rounded-xl px-3 py-2">
+                {reason}
+              </p>
+            )}
+            {approveError && (
+              <p className="text-xs font-medium text-[#DC5252] bg-[#DC5252]/10 border border-[#DC5252]/30 rounded-xl px-3 py-2">
+                {approveError}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/capture')}
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#E3E9E3] bg-white px-4 py-2.5 text-xs font-semibold text-[#74827B] hover:text-[#123B36] hover:bg-[#F7F7F2] transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back to Capture</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => navigate('/deliver')}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#0D9488] hover:bg-[#0B7F75] text-white px-5 py-2.5 text-xs font-semibold shadow-md transition-all cursor-pointer"
-            >
-              <span>Continue to Deliver</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+              {isApproved ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('/deliver')}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#0D9488] hover:bg-[#0B7F75] text-white px-5 py-2.5 text-xs font-semibold shadow-md transition-all cursor-pointer"
+                >
+                  <span>Continue to Deliver</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={locked || approving}
+                  onClick={() => void handleApproveAndDeliver()}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#123B36] hover:bg-[#174943] text-white px-5 py-2.5 text-xs font-semibold shadow-md transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {approving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : locked ? (
+                    <Lock className="h-4 w-4" />
+                  ) : (
+                    <UserCheck className="h-4 w-4" />
+                  )}
+                  <span>{approving ? 'Generating patient guide…' : 'Approve & Generate → Deliver'}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -241,7 +254,7 @@ export function ReviewPage() {
             lockReason={reason}
             approving={approving}
             error={approveError}
-            onApprove={() => void handleApprove()}
+            onApprove={() => void handleApproveAndDeliver()}
             onContinueToDeliver={() => navigate('/deliver')}
           />
 

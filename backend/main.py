@@ -16,7 +16,7 @@ from data.presets import PRESETS
 from drug_matcher import matcher
 from parser import parse_prescription
 from prescriptions import load_prescription, save_prescription
-from schemas import ApproveRequest, ApproveResponse, ParseRequest, ParseResponse
+from schemas import ApproveRequest, ApproveResponse, ParseRequest, ParseResponse, RenderCardRequest
 from stt import transcribe, whisper_ready, whisper_status
 from templates import LANGUAGE_LABELS, build_patient_content
 from tts import AUDIO_DIR, generate_audio
@@ -55,6 +55,10 @@ def _llm_configured() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY", "").strip())
 
 
+def _public_patient_url() -> str:
+    return os.environ.get("PUBLIC_PATIENT_URL", "https://dawavaani.onrender.com").strip().rstrip("/")
+
+
 @app.api_route("/", methods=["GET", "HEAD"])
 def root():
     return Response(status_code=200, media_type="application/json", content=b'{"status":"ok"}')
@@ -67,6 +71,7 @@ def health():
         "mode": _mode(),
         "whisper_ready": whisper_status(),
         "llm_key_configured": _llm_configured(),
+        "public_patient_url": _public_patient_url(),
     }
 
 
@@ -164,6 +169,42 @@ async def approve(body: ApproveRequest):
     }
     save_prescription(rx_id, saved)
     return saved
+
+
+@app.post("/api/render-card")
+async def render_card(body: RenderCardRequest):
+    """Statelessly render a 4-block localized card + neural MP3 from a shared QR payload."""
+    if not body.medications:
+        raise HTTPException(status_code=400, detail="At least one medication is required")
+    language = body.language if body.language in LANGUAGE_LABELS else "en"
+    payload = [med.model_dump() for med in body.medications]
+    content = build_patient_content(
+        body.patient_name,
+        language,
+        payload,
+        body.red_flag_symptom,
+        body.red_flag_codes,
+        body.general_instructions,
+    )
+    raw_id = (body.rx_id or "").strip()
+    clean_id = "".join(ch for ch in raw_id if ch.isalnum() or ch in ("-", "_"))[:32] or "shared"
+    audio_url = await generate_audio(content["patient_script_local"], language, clean_id)
+    return {
+        "prescription_id": clean_id,
+        "rx_id": clean_id,
+        "language": language,
+        "language_label": LANGUAGE_LABELS[language],
+        "approved": True,
+        "patient_name": body.patient_name,
+        "patient_script_local": content["patient_script_local"],
+        "localized_card": content["localized_card"],
+        "audio_url": audio_url,
+        "mode": _mode(),
+        "medications": payload,
+        "red_flag_symptom": body.red_flag_symptom,
+        "red_flag_codes": list(body.red_flag_codes or []),
+        "general_instructions": list(body.general_instructions or []),
+    }
 
 
 @app.get("/api/prescriptions/{rx_id}")
